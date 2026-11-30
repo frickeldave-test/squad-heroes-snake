@@ -1,0 +1,9 @@
+{
+  "start-reqeng": "node scripts/start-reqeng.mjs",
+  "start-work": "node scripts/start-work.mjs",
+  "start-review": "node scripts/start-review.mjs",
+  "badges": "node scripts/update-badges.mjs",
+  "badges:check": "node scripts/update-badges.mjs --check",
+  "versionbump": "node scripts/versionbump.mjs",
+  "check-release-label": "node scripts/check-release-label.mjs"
+}

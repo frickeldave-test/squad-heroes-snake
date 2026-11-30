@@ -1,0 +1,10 @@
+{
+  "plugins": {
+    "squad-heroes": {
+      "enabled": false,
+      "active_version": "0.1.0",
+      "updated_at": "2026-11-30T11:53:07.779Z"
+    }
+  },
+  "active": {}
+}

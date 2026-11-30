@@ -1,0 +1,45 @@
+# <!-- squad-heroes:workflow:heroes-sync-project-board:begin -->
+name: Heroes optional project sync
+
+on:
+  pull_request_target:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Merged pull request number to evaluate
+        type: string
+        required: true
+      dry_run:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: ${{ vars.HEROES_BOARD_SYNC == 'enabled' && (github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && contains(fromJSON('["main"]'), github.event.pull_request.base.ref))) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Move merged In Progress issues to In Review
+        env:
+          GH_REPOSITORY_TOKEN: ${{ github.token }}
+          GH_PROJECT_TOKEN: ${{ secrets.HEROES_PROJECT_TOKEN }}
+          HEROES_PROJECT_OWNER: "frickeldave-test"
+          HEROES_PROJECT_NUMBER: "4"
+          HEROES_SYNC_BASE_BRANCHES: '["main"]'
+          HEROES_PR_NUMBER: ${{ inputs.pull_request }}
+        run: |
+          test -n "$GH_REPOSITORY_TOKEN"
+          test -n "$GH_PROJECT_TOKEN"
+          args=""
+          if [ "${{ inputs.dry_run || false }}" = "true" ]; then args="$args --dry-run"; fi
+          node scripts/sync-project-board.mjs $args
+# <!-- squad-heroes:workflow:heroes-sync-project-board:end -->
